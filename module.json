@@ -5,9 +5,8 @@
   "version": "2.2.0",
   "url": "https://github.com/Aelanea/Aplopean-Banner-Manager",
   "readme": "https://github.com/Aelanea/Aplopean-Banner-Manager/blob/main/README.md",
-  "manifest": "https://github.com/Aelanea/Aplopean-Banner-Manager/releases/download/2.2.0/module.json",
-  "download": "https://github.com/Aelanea/Aplopean-Banner-Manager/releases/download/2.2.0/module.zip",
-  "changelog": "https://github.com/Aelanea/Aplopean-Banner-Manager/blob/main/CHANGELOG.md",
+  "manifest": "https://github.com/Aelanea/Aplopean-Banner-Manager/releases/download/2.2/module.json",
+  "download": "https://github.com/Aelanea/Aplopean-Banner-Manager/releases/download/2.2/module.zip",
   "compatibility": {
     "minimum": "13",
     "verified": "14",
