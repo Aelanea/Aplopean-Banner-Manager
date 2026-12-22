@@ -1,4 +1,4 @@
-# Aplopean Banner Manager 2.1.1
+# Aplopean Banner Manager 2.2.1
 
 Aplopean Banner Manager is a Game Master workspace for assigning and maintaining custom banner images for World, Module and System compendiums in Foundry Virtual Tabletop.
 
@@ -11,10 +11,8 @@ Aplopean Banner Manager is a Game Master workspace for assigning and maintaining
 ## Assigning banners
 
 - Enter an image path directly, use Foundry's native ApplicationV2 FilePicker, or drop a file onto the path field.
-- A dropped file assigns the established expected world path `worlds/<world-id>/banners/<filename>`; it does not upload or copy the file.
-- Preview changes appear before saving. Thumbnails load from the saved/current path and show an unavailable-image fallback if the file cannot be loaded.
+- A dropped file assigns the established expected world path `worlds/<world-id>/banners/<filename>`; it does not upload or copy the file. Only image files are accepted.
 - Use Reset to remove the custom banner assignment.
-- Save Changes applies saved values to runtime pack metadata and refreshes the Compendium Directory.
 
 ## Classification
 

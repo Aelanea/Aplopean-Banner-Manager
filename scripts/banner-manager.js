@@ -1,8 +1,3 @@
-/**
- * Aplopean Banner Manager 2.2.0
- * ApplicationV2 compendium banner workspace for Foundry VTT v13-v14.
- */
-
 const ABM_ID = "aplopean-banner-manager";
 const ABM_KEYS = Object.freeze({
   banners: "banners",
@@ -116,7 +111,7 @@ class AplopeanBannerManager extends ABM_API.HandlebarsApplicationMixin(ABM_API.A
   #category = "all";
   #popoverCard = null;
   #popoverScroll = 0;
-  #saving = false;
+  #saving = null;
   #confirmingClose = false;
 
   /* -------------------------------------------- */
@@ -131,10 +126,10 @@ class AplopeanBannerManager extends ABM_API.HandlebarsApplicationMixin(ABM_API.A
     return initialized;
   }
 
-  /** The settings menu creates a new instance on each click; reuse the open one so edits are not lost. */
+  /** Re-rendering would discard unsaved edits, so an open manager is only brought forward. */
   async render(options, legacyOptions) {
     const open = foundry.applications.instances?.get(ABM_ID);
-    if (open && open !== this && open.rendered) {
+    if (open?.rendered) {
       open.bringToFront();
       return open;
     }
@@ -196,9 +191,6 @@ class AplopeanBannerManager extends ABM_API.HandlebarsApplicationMixin(ABM_API.A
 
   async _onRender(context, options) {
     await super._onRender(context, options);
-    this.element.classList.add("aplopean-app", "abm-window");
-    this.window?.content?.classList.add("abm-window-content");
-
     const root = this.element.querySelector(".abm-form");
     if (!root) {
       console.error(`${ABM_ID} | Rendered without the manager content root.`);
@@ -264,7 +256,8 @@ class AplopeanBannerManager extends ABM_API.HandlebarsApplicationMixin(ABM_API.A
   }
 
   async close(options = {}) {
-    if (this.#root && this.#pendingCount() > 0 && !options.submitted) {
+    await this.#saving;
+    if (this.#root && this.#pendingCount() > 0) {
       if (this.#confirmingClose) return this;
       this.#confirmingClose = true;
       try {
@@ -382,6 +375,7 @@ class AplopeanBannerManager extends ABM_API.HandlebarsApplicationMixin(ABM_API.A
     click(".abm-library-remove", button => {
       this.#library = this.#library.filter(entry => entry.id !== button.dataset.id);
       this.#fillPopover();
+      this.#focusPopover();
       this.#updateDirty();
       ui.notifications.info(this.#t("ABM.LibraryRemoved"));
     });
@@ -445,6 +439,10 @@ class AplopeanBannerManager extends ABM_API.HandlebarsApplicationMixin(ABM_API.A
       event.stopPropagation();
       const file = event.dataTransfer.files?.[0];
       if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        ui.notifications.warn(this.#t("ABM.DropNotImage"));
+        return;
+      }
       const path = `worlds/${game.world.id}/banners/${file.name}`;
       this.#setPath([el.dataset.pack], path);
       ui.notifications.info(this.#format("ABM.DropHint", { path }));
@@ -586,6 +584,11 @@ class AplopeanBannerManager extends ABM_API.HandlebarsApplicationMixin(ABM_API.A
     const popover = this.#root.querySelector(".abm-popover");
     popover.hidden = false;
     this.#fillPopover();
+    this.#focusPopover();
+  }
+
+  #focusPopover() {
+    this.#root.querySelector(".abm-library-add").focus({ preventScroll: true });
   }
 
   /** A single shared popover, built only when opened. */
@@ -660,8 +663,8 @@ class AplopeanBannerManager extends ABM_API.HandlebarsApplicationMixin(ABM_API.A
     this.#root.querySelector(".abm-state-text").textContent = count
       ? this.#plural("ABM.PendingCount", count)
       : this.#t("ABM.AllChangesSaved");
-    this.#root.querySelector(".abm-save").disabled = this.#saving || count === 0;
-    this.#root.querySelector(".abm-revert").disabled = this.#saving || count === 0;
+    this.#root.querySelector(".abm-save").disabled = Boolean(this.#saving) || count === 0;
+    this.#root.querySelector(".abm-revert").disabled = Boolean(this.#saving) || count === 0;
   }
 
   #revert() {
@@ -673,6 +676,16 @@ class AplopeanBannerManager extends ABM_API.HandlebarsApplicationMixin(ABM_API.A
     this.#library = foundry.utils.deepClone(this.#baselineLibrary);
     this.#commit([...this.#cards.values()]);
     ui.notifications.info(this.#t("ABM.ChangesReverted"));
+  }
+
+  /** Apply this window's additions and removals to the stored library, keeping other GMs' changes. */
+  #mergeLibrary() {
+    const before = new Set(this.#baselineLibrary.map(entry => entry.path));
+    const after = new Set(this.#library.map(entry => entry.path));
+    const merged = abmLibrary().filter(entry => after.has(entry.path) || !before.has(entry.path));
+    const stored = new Set(merged.map(entry => entry.path));
+    merged.push(...this.#library.filter(entry => !before.has(entry.path) && !stored.has(entry.path)));
+    return foundry.utils.deepClone(merged.sort((a, b) => abmCollator.compare(a.label, b.label)));
   }
 
   async _save() {
@@ -703,11 +716,12 @@ class AplopeanBannerManager extends ABM_API.HandlebarsApplicationMixin(ABM_API.A
       }
       writes.push([ABM_KEYS.overrides, next]);
     }
-    if (changes.library) writes.push([ABM_KEYS.library, foundry.utils.deepClone(this.#library)]);
+    if (changes.library) writes.push([ABM_KEYS.library, this.#mergeLibrary()]);
 
     const root = this.#root;
     const label = root.querySelector(".abm-save-label");
-    this.#saving = true;
+    let finishSaving;
+    this.#saving = new Promise(resolve => finishSaving = resolve);
     label.textContent = this.#t("ABM.Saving");
     this.#updateDirty();
 
@@ -743,7 +757,8 @@ class AplopeanBannerManager extends ABM_API.HandlebarsApplicationMixin(ABM_API.A
       ui.notifications.error(`${this.#t("ABM.SaveFailed")} (${error.message})`);
       return false;
     } finally {
-      this.#saving = false;
+      this.#saving = null;
+      finishSaving();
       if (this.#root === root) {
         label.textContent = this.#t("ABM.SaveChanges");
         this.#updateDirty();

@@ -3,15 +3,15 @@
   "ABM.World": "World",
   "ABM.Module": "Module",
   "ABM.System": "System",
-  "ABM.Status": "STATUS",
+  "ABM.Status": "Status",
   "ABM.AllStatuses": "All statuses",
   "ABM.Configured": "Configured",
   "ABM.NoBanner": "No banner",
-  "ABM.Classification": "CLASSIFICATION",
+  "ABM.Classification": "Classification",
   "ABM.AllTypes": "All types",
   "ABM.Automatic": "Automatic",
   "ABM.ManualOverride": "Manual override",
-  "ABM.Sort": "SORT",
+  "ABM.Sort": "Sort",
   "ABM.NameAsc": "Name A–Z",
   "ABM.NameDesc": "Name Z–A",
   "ABM.Category": "Category",
@@ -87,5 +87,6 @@
   "ABM.BulkAssigned": "Banner assigned to {count} compendiums. Save to apply.",
   "ABM.BulkAssignedOne": "Banner assigned to {count} compendium. Save to apply.",
   "ABM.BulkResetQuestionOne": "Remove the banner from {count} compendium?",
-  "ABM.DropHint": "Path set to {path}. The file is not uploaded: make sure it exists there."
+  "ABM.DropHint": "Path set to {path}. The file is not uploaded: make sure it exists there.",
+  "ABM.DropNotImage": "Only image files can be assigned as banners."
 }

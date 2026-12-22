@@ -3,15 +3,15 @@
   "ABM.World": "Mundo",
   "ABM.Module": "Módulo",
   "ABM.System": "Sistema",
-  "ABM.Status": "ESTADO",
+  "ABM.Status": "Estado",
   "ABM.AllStatuses": "Todos los estados",
   "ABM.Configured": "Configurados",
   "ABM.NoBanner": "Sin báner",
-  "ABM.Classification": "CLASIFICACIÓN",
+  "ABM.Classification": "Clasificación",
   "ABM.AllTypes": "Todos los tipos",
   "ABM.Automatic": "Automática",
   "ABM.ManualOverride": "Sobrescritura manual",
-  "ABM.Sort": "ORDENAR",
+  "ABM.Sort": "Ordenar",
   "ABM.NameAsc": "Nombre A–Z",
   "ABM.NameDesc": "Nombre Z–A",
   "ABM.Category": "Categoría",
@@ -87,5 +87,6 @@
   "ABM.BulkAssigned": "Báner asignado a {count} compendios. Guarda para aplicar.",
   "ABM.BulkAssignedOne": "Báner asignado a {count} compendio. Guarda para aplicar.",
   "ABM.BulkResetQuestionOne": "¿Quitar el báner de {count} compendio?",
-  "ABM.DropHint": "Ruta establecida: {path}. El archivo no se sube: comprueba que exista ahí."
+  "ABM.DropHint": "Ruta establecida: {path}. El archivo no se sube: comprueba que exista ahí.",
+  "ABM.DropNotImage": "Solo se pueden asignar archivos de imagen como báner."
 }
