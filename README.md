@@ -1,4 +1,4 @@
-# Aplopean Banner Manager 2.2.1
+# Aplopean Banner Manager
 
 Aplopean Banner Manager is a Game Master workspace for assigning and maintaining custom banner images for World, Module and System compendiums in Foundry Virtual Tabletop.
 
